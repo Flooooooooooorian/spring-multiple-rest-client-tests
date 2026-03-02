@@ -1,0 +1,22 @@
+package de.neuefische.java.springmultiplerestclienttests;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+@Service
+public class ServiceB {
+
+    private final RestClient restClient;
+
+    public ServiceB(RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder.build();
+    }
+
+    public String getData() {
+        return restClient.get()
+                .uri("https://jsonplaceholder.typicode.com/posts/2")
+                .retrieve()
+                .toEntity(String.class)
+                .getBody();
+    }
+}
