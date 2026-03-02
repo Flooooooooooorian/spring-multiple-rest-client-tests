@@ -1,6 +1,5 @@
 package de.neuefische.java.springmultiplerestclienttests;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 

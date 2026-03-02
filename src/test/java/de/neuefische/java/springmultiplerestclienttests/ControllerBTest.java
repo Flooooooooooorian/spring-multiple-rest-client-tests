@@ -4,7 +4,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.MockServerRestClientCustomizer;
-import org.springframework.boot.restclient.test.autoconfigure.AutoConfigureMockRestServiceServer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -17,20 +16,32 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.web.client.RestClient;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 class ControllerBTest {
 
-    @TestConfiguration
-    static class MockConfig {
+    @TestConfiguration()
+    static class TestConfig {
+        private final MockServerRestClientCustomizer customizer = new MockServerRestClientCustomizer();
+        private final RestClient.Builder customizedBuilder = RestClient.builder();
+
+        public TestConfig() {
+            customizer.customize(customizedBuilder);
+        }
+
         @Bean
-        public MockServerRestClientCustomizer mockServerRestClientCustomizer() {
-            return new MockServerRestClientCustomizer();
+        public RestClient.Builder restClientBuilder() {
+            return customizedBuilder;
+        }
+
+        @Bean
+        public MockRestServiceServer mockRestServiceServer() {
+            return customizer.getServer(customizedBuilder);
         }
     }
 
@@ -38,23 +49,17 @@ class ControllerBTest {
     MockMvc mockMvc;
 
     @Autowired
-    MockServerRestClientCustomizer customizer;
-
-    @Autowired
-    RestClient.Builder builder;
-
-    MockRestServiceServer mockServer;
+    MockRestServiceServer mockRestServiceServer;
 
     @BeforeEach
     void setUp() {
-        mockServer = customizer.getServer(builder);
-        System.out.println(mockServer);
+        mockRestServiceServer.reset();
     }
 
     @Test
     void getA() throws Exception {
 
-        mockServer.expect(requestTo("https://jsonplaceholder.typicode.com/posts/2"))
+        mockRestServiceServer.expect(requestTo("https://jsonplaceholder.typicode.com/posts/2"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("API-B", MediaType.TEXT_HTML));
 
